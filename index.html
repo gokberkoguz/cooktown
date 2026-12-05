@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Cooktown</title>
+  <!-- YouTube Playables SDK. Outside Playables the game falls back to local mode (localStorage). -->
+  <script src="https://www.youtube.com/game_api/v1"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <header id="hud">
+      <button class="lvl" type="button" data-open="chests" aria-label="Player level and chests">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle class="ring" id="xpRing" cx="22" cy="22" r="18" pathLength="100"/></svg>
+        <span id="lvlNum">1</span>
+      </button>
+      <div class="pill"><i class="coin"></i><span id="coins">0</span></div>
+      <button class="pill" type="button" data-open="powerups" aria-label="Gems and power-ups"><i class="gem"></i><span id="gems">0</span><b class="plus">+</b></button>
+      <button id="soundBtn" class="round-btn" type="button" aria-label="Mute sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="slash" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M16 9l6 6M22 9l-6 6"/></svg>
+      </button>
+    </header>
+    <div id="place"></div>
+
+    <div id="card" class="st-card" hidden>
+      <div class="sc-head"><canvas id="scIcon" width="72" height="72"></canvas><div><b id="scName"></b><small id="scLevel"></small></div><div id="scStars" class="stars"></div></div>
+      <div class="sc-bar"><i id="scBar"></i><span id="scNext"></span></div>
+      <div class="sc-stats"><span><i class="coin"></i><b id="scProfit"></b></span><span><i class="clock"></i><b id="scTime"></b></span></div>
+      <button id="scBuy" type="button" class="buy"></button>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <nav id="bottomBar">
+      <button type="button" data-open="renovate" aria-label="Renovate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3 2.5 11H5v9h5v-5h4v5h5v-9h2.5z"/></svg><b class="badge" id="badgeRen" hidden>!</b>
+      </button>
+      <button type="button" data-open="items" aria-label="Items">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M8 3 2 6.5 4 11l2.5-1V21h11V10l2.5 1 2-4.5L16 3a4 4 0 0 1-8 0z"/></svg><b class="badge" id="badgeItems" hidden></b>
+      </button>
+      <button type="button" id="boostBtn" class="boost"><b>2× income</b><small id="boostLbl">▶ +5 min</small></button>
+      <button type="button" data-open="chests" aria-label="Chests">
+        <canvas id="chestNavIcon" width="56" height="56" aria-hidden="true"></canvas><b class="badge" id="badgeChest" hidden></b>
+      </button>
+      <button type="button" data-open="upgrades" aria-label="Upgrades">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3l8.5 9H16v8.5H8V12H3.5z"/></svg><b class="badge" id="badgeUp" hidden></b>
+      </button>
+    </nav>
+
+    <div id="sheetWrap" class="sheet-wrap" hidden>
+      <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-head"><h3 id="sheetTitle"></h3><button id="sheetClose" class="close-btn" type="button" aria-label="Close">✕</button></div>
+        <div id="sheetBody" class="sheet-body"></div>
+      </section>
+    </div>
+
+    <div id="opening" class="opening" hidden>
+      <canvas id="openCanvas" width="440" height="440"></canvas>
+      <small id="openCity"></small><h2 id="openName"></h2><p>Now open!</p>
+      <div id="openReward" class="open-reward"></div>
+      <button id="openGo" type="button" class="btn btn-yellow">Let’s cook!</button>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-labelledby="offlineTitle">
+      <h2 id="offlineTitle">Welcome back, chef!</h2>
+      <p>Your crew kept cooking while you were away (<span id="offlineTime"></span>):</p>
+      <div class="earn"><span class="coin big"></span><span id="offlineAmount">0</span></div>
+      <div class="actions">
+        <button id="offlineTake" type="button" class="btn btn-white">Collect</button>
+        <button id="offlineDouble" type="button" class="btn btn-yellow stacked">
+          <span>▶ Collect 2×</span>
+          <small><span class="coin"></span><span class="v"></span></small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="chestModal" class="overlay chest-overlay" hidden>
+    <div class="chest-stage" role="dialog" aria-modal="true" aria-labelledby="chestTitle">
+      <h2 id="chestTitle"></h2>
+      <canvas id="chestCanvas" width="440" height="440"></canvas>
+      <p id="chestHint" class="tap-hint">Tap to open!</p>
+      <div id="chestItems" class="chest-items"></div>
+      <div id="chestActions" class="actions" hidden>
+        <button id="chestAgain" type="button" class="btn btn-yellow"></button>
+        <button id="chestDone" type="button" class="btn btn-green">Awesome!</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

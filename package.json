@@ -1,0 +1,12 @@
+{
+  "name": "cooktown",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cooktown - an idle world-cuisine restaurant game (HTML5, YouTube Playables ready)",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "python3 -m http.server 5173",
+    "bundle": "rm -rf dist && mkdir dist && zip -qr dist/cooktown.zip index.html style.css src -x '.*' && unzip -l dist/cooktown.zip"
+  }
+}
